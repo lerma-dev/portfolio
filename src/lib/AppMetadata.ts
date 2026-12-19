@@ -1,3 +1,17 @@
+export interface PortableDownload {
+  label: string;
+  arch: string;
+  url: string;
+}
+
+export interface LinuxDownloads {
+  installCommand: string;
+  releaseUrl?: string;
+  portables: PortableDownload[];
+}
+
+export type AppBadge = 'pwa' | 'web' | 'android' | 'windows' | 'linux';
+
 export interface AppMetadata {
   id: string;
   title: string;
@@ -5,10 +19,11 @@ export interface AppMetadata {
   icono: string;
   screenshots: string[];
   tags: string[];    
-  badge?: 'pwa' | 'web' | 'android' | 'windows';
+  badge?: AppBadge | AppBadge[];
   author?: string;
   url?: string;
   download?: string;
+  linux?: LinuxDownloads;
   beta?: string;
   github?: string;
 }
@@ -33,7 +48,7 @@ export const Projects: AppMetadata[] = [
     id: "local-tunes-desktop",
     title: "Local Tunes (Desktop)",
     author: "lerma-dev",
-    descripcion: "Versión de escritorio con barra de título personalizada y reproducción continua en segundo plano. Sin servidores, 100% privado.",
+    descripcion: "Reproductor de escritorio para Windows y Linux con reproducción continua en segundo plano y biblioteca local. Sin servidores, 100% privado.",
     icono: "/screenshots/local-tunes-win/icon.svg",
     screenshots: [
       "/screenshots/local-tunes-win/01.webp",
@@ -43,8 +58,34 @@ export const Projects: AppMetadata[] = [
       "/screenshots/local-tunes-win/05.webp"
     ],
     tags: ["Audio Activo", "Offline", "Privado"],  
-    badge: "windows",
+    badge: ["windows", "linux"],
     download: "https://github.com/lerma-dev/local-tunes-desktop/releases/latest/download/LocalTunes-setup.exe",
+    linux: {
+      installCommand: "curl -fsSL https://lerma-dev.github.io/apps/local-tunes/install.sh | bash",
+      releaseUrl: "https://github.com/lerma-dev/local-tunes-desktop/releases/tag/linux-v1.0.2",
+      portables: [
+        {
+          label: "AppImage",
+          arch: "x86_64",
+          url: "https://github.com/lerma-dev/local-tunes-desktop/releases/download/linux-v1.0.2/LocalTunes-x86_64.AppImage",
+        },
+        {
+          label: "AppImage",
+          arch: "aarch64",
+          url: "https://github.com/lerma-dev/local-tunes-desktop/releases/download/linux-v1.0.2/LocalTunes-aarch64.AppImage",
+        },
+        {
+          label: "Paquete .tar.gz",
+          arch: "x86_64",
+          url: "https://github.com/lerma-dev/local-tunes-desktop/releases/download/linux-v1.0.2/LocalTunes-x86_64.tar.gz",
+        },
+        {
+          label: "Paquete .tar.gz",
+          arch: "aarch64",
+          url: "https://github.com/lerma-dev/local-tunes-desktop/releases/download/linux-v1.0.2/LocalTunes-aarch64.tar.gz",
+        },
+      ],
+    },
     github: "https://github.com/lerma-dev/local-tunes-desktop",
   },
   {

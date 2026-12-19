@@ -5,124 +5,136 @@ import IconDownload from "@icons/IconDownload.astro";
 import IconOpen from "@icons/IconOpen.astro";
 import IconPwa from "@icons/IconPwa.astro";
 import IconShare from "@icons/IconShare.astro";
+import IconTux from "@icons/IconTux.astro";
 import IconWeb from "@icons/IconWeb.astro";
 import IconWindows from "@icons/IconWindows.astro";
 import Carrusel from "@components/Carrusel.astro";
-import { Image } from 'astro:assets';
-import type { AppMetadata } from "@lib/AppMetadata";
+import DownloadModal from "@components/DownloadModal.astro";
+import { Image } from "astro:assets";
+import type { AppMetadata, AppBadge } from "@lib/AppMetadata";
 
 type Props = AppMetadata;
 
-const {
-  id,
-  title,
-  descripcion,
-  icono,
-  screenshots,
-  tags,
-  badge,
-  author,
-  url,
-  download,
-  beta,
-  github,
-} = Astro.props;
+const { id, title, descripcion, icono, screenshots, tags, badge, author, url, download, linux, beta, github } =
+  Astro.props;
 const share = Astro.site;
-const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
+const downloadModalId = `download-modal-${id}`;
+const useDownloadModal = Boolean(download && linux);
+const badges: AppBadge[] = badge ? (Array.isArray(badge) ? badge : [badge]) : [];
+const badgeLabels: Record<AppBadge, string> = {
   pwa: "Aplicación PWA",
   web: "Aplicación Web",
   android: "Aplicación para Android",
   windows: "Aplicación para Windows",
+  linux: "Aplicación para Linux",
 };
 ---
 
 <article class="project-card" id={id}>
   <div class="project-slides">
     <Carrusel screenshots={screenshots} title={title} />
-    {
-      badge && (
-        <span class={`badge badge-${badge}`} aria-label={badgeLabels[badge]}>
-          {badge === "pwa" && <IconPwa class="icon-sm" aria-hidden="true"/>}
-          {badge === "web" && <IconWeb class="icon-sm" aria-hidden="true"/>}
-          {badge === "android" && <IconAndroid class="icon-sm" aria-hidden="true"/>}
-          {badge === "windows" && <IconWindows class="icon-sm" aria-hidden="true"/>}
-        </span>
-      )
-    }
-    <button aria-label="Boton para compartir la aplicacion"
-      class="share"
-      data-url={`${share}#${id}`}>
-      <IconShare class="icon-sm" aria-hidden="true"/>
+    {badges.length > 0 && (
+      <div class="badges">
+        {badges.map((badgeItem) => (
+          <span class={`badge badge-${badgeItem}`} aria-label={badgeLabels[badgeItem]}>
+            {badgeItem === "pwa" && <IconPwa class="icon-sm" aria-hidden="true" />}
+            {badgeItem === "web" && <IconWeb class="icon-sm" aria-hidden="true" />}
+            {badgeItem === "android" && <IconAndroid class="icon-sm" aria-hidden="true" />}
+            {badgeItem === "windows" && <IconWindows class="icon-sm" aria-hidden="true" />}
+            {badgeItem === "linux" && <IconTux class="icon-sm" aria-hidden="true" />}
+          </span>
+        ))}
+      </div>
+    )}
+    <button aria-label="Boton para compartir la aplicacion" class="share" data-url={`${share}#${id}`}>
+      <IconShare class="icon-sm" aria-hidden="true" />
     </button>
     <div class="icono-app">
-      <Image class="img-icono" src={icono} alt=`Icono de ${title}` width={150} height={150}/>
+      <Image class="img-icono" src={icono} alt=`Icono de ${title}` width={150} height={150} />
     </div>
   </div>
   <div class="project-info">
     <div class="tags">
-      {tags.map((tag) => <span>{tag}</span>)}
+      {tags.map((tag: string) => (
+        <span>{tag}</span>
+      ))}
     </div>
     <h3 class="name-app">{title}</h3>
     <p class="author-app">Creado por {author}</p>
     <p class="desc-app">{descripcion}</p>
     <div class="project-links">
-      {
-        url && (
-          <a 
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Abrir la aplicacion ${title}`}
-            class="links link-primary">
-            <IconOpen class="icon-sm" aria-hidden="true"/>
-            Abrir
-          </a>
-        )
-      }
+      {url && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Abrir la aplicacion ${title}`}
+          class="links link-primary"
+        >
+          <IconOpen class="icon-sm" aria-hidden="true" />
+          Abrir
+        </a>
+      )}
 
-      {
-        beta && (
+      {beta && (
+        <a
+          href={beta}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Abrir Beta de la aplicacion ${title}`}
+          class="links link-secondary"
+        >
+          <IconOpen class="icon-sm" aria-hidden="true" />
+          Beta
+        </a>
+      )}
+
+      {download &&
+        (useDownloadModal ? (
+          <button
+            type="button"
+            class="links link-primary"
+            data-modal-open={downloadModalId}
+            aria-haspopup="dialog"
+            aria-controls={downloadModalId}
+            aria-label={`Ver opciones de descarga de ${title}`}
+          >
+            <IconDownload class="icon-sm" aria-hidden="true" />
+            Obtener
+          </button>
+        ) : (
           <a
-            href={beta}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Abrir Beta de la aplicacion ${title}`}
-            class=" links link-secondary">
-            <IconOpen class="icon-sm" aria-hidden="true"/>
-            Beta
-          </a>
-        )
-      }
-
-      {
-        download && (
-          <a 
-            href={download} 
+            href={download}
             aria-label={`Descargar la aplicacion ${title}`}
-            class="links link-primary download" 
-            download>
-            <IconDownload class="icon-sm" aria-hidden="true"/>
+            class="links link-primary download"
+            download
+          >
+            <IconDownload class="icon-sm" aria-hidden="true" />
             Descargar
           </a>
-        )
-      }
+        ))}
 
-      {
-        github && (
-          <a
-            href={github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Codigo de la aplicacion ${title}`}
-            class="links link-secondary">
-            <IconCode class="icon-sm" aria-hidden="true"/>
-            Código
-          </a>
-        )
-      }
+      {github && (
+        <a
+          href={github}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Codigo de la aplicacion ${title}`}
+          class="links link-secondary"
+        >
+          <IconCode class="icon-sm" aria-hidden="true" />
+          Código
+        </a>
+      )}
     </div>
   </div>
 </article>
+
+{
+  useDownloadModal && download && linux && (
+    <DownloadModal id={downloadModalId} appTitle={title} windowsUrl={download} linux={linux} />
+  )
+}
 
 <style>
   /* PROJECT CARD */
@@ -173,14 +185,20 @@ const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
     background: var(--lt-opacity);
     color: var(--lt-text-color);
   }
+  .badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 1;
+  }
   .badge {
     display: flex;
     justify-content: center;
     align-items: center;
-    position: absolute;
     font-weight: bold;
-    top: 15px;
-    right: 15px;
     padding: 5px 12px;
     border-radius: 20px;
     letter-spacing: 0.5px;
@@ -199,6 +217,10 @@ const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
   }
   .badge-windows {
     background: var(--lt-primary-color);
+  }
+  .badge-linux {
+    background: var(--lt-yellow-color);
+    color: var(--lt-black-color);
   }
   .tags span {
     font-size: 0.7rem;
@@ -260,6 +282,7 @@ const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
     background: var(--lt-primary-color);
     color: var(--lt-text-color);
     border-radius: 10px;
+    border: none;
     padding: 10px;
     text-decoration: none;
     font-weight: bold;
@@ -269,6 +292,9 @@ const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
   .link-primary.download {
     background: var(--lt-green-color);
     color: var(--lt-black-color);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
   }
   .link-primary:hover {
     transform: translateY(-2px);
@@ -284,7 +310,6 @@ const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
   .link-secondary:hover {
     color: var(--lt-text-color);
   }
-
   @media (max-width: 480px) {
     .project-info {
       padding: 20px 16px;
@@ -294,14 +319,14 @@ const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
       left: 15px;
     }
     .project-links {
-      gap: 12px; 
+      gap: 12px;
       flex-wrap: wrap;
     }
   }
 </style>
 
 <script>
-  function ShareApp(){
+  function ShareApp() {
     const share = document.querySelectorAll(".share");
     share.forEach((btn) => {
       btn.addEventListener("click", async (e) => {
@@ -311,9 +336,7 @@ const badgeLabels: Record<NonNullable<AppMetadata["badge"]>, string> = {
         // Busca el elemento con la clase name-app dentro de la tarjeta actual
         const card = btn.closest(".project-card");
         const nameAppElement = card ? card.querySelector(".name-app") : null;
-        const nombreApp = nameAppElement
-          ? nameAppElement.textContent.trim()
-          : "Aplicación";
+        const nombreApp = nameAppElement ? nameAppElement.textContent.trim() : "Aplicación";
 
         if (navigator.share) {
           try {

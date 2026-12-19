@@ -1,0 +1,440 @@
+---
+import IconCopy from "@icons/IconCopy.astro";
+import IconDownload from "@icons/IconDownload.astro";
+import IconTux from "@icons/IconTux.astro";
+import IconWindows from "@icons/IconWindows.astro";
+import Modal from "@components/Modal.astro";
+import PortableDownload from "@components/PortableDownload.astro";
+import type { LinuxDownloads } from "@lib/AppMetadata";
+
+interface Props {
+  id: string;
+  appTitle: string;
+  windowsUrl: string;
+  linux: LinuxDownloads;
+}
+
+const { id, appTitle, windowsUrl, linux } = Astro.props;
+const portableMenuId = `${id}-portable-menu`;
+---
+
+<Modal
+  id={id}
+  title={`Descargar ${appTitle}`}
+  description="Elige tu sistema operativo y el método de instalación que prefieras."
+>
+  <div class="download-modal">
+    <div class="platform-tabs" role="tablist" aria-label="Sistema operativo" data-platform-tabs>
+      <button
+        type="button"
+        class="platform-tab"
+        role="tab"
+        id={`${id}-tab-windows`}
+        aria-controls={`${id}-panel-windows`}
+        aria-selected="true"
+        tabindex="0"
+        data-platform-tab="windows"
+      >
+        <IconWindows class="icon-sm" aria-hidden="true" />
+        Windows
+      </button>
+      <button
+        type="button"
+        class="platform-tab"
+        role="tab"
+        id={`${id}-tab-linux`}
+        aria-controls={`${id}-panel-linux`}
+        aria-selected="false"
+        tabindex="-1"
+        data-platform-tab="linux"
+      >
+        <IconTux class="icon-sm" aria-hidden="true" />
+        Linux
+      </button>
+    </div>
+
+    <div
+      class="download-platform platform-panel"
+      role="tabpanel"
+      id={`${id}-panel-windows`}
+      aria-labelledby={`${id}-tab-windows`}
+      data-platform-panel="windows"
+    >
+      <a href={windowsUrl} class="download-main" download aria-label={`Descargar instalador de ${appTitle} para Windows`}>
+        <span class="download-main-icon">
+          <IconDownload class="icon-sm" aria-hidden="true" />
+        </span>
+        <span class="download-main-text">
+          <strong>Instalador para Windows</strong>
+          <span>LocalTunes-setup.exe · Recomendado</span>
+        </span>
+        <span class="download-main-cta">Descargar</span>
+      </a>
+      <p class="download-note">
+        Si SmartScreen muestra una advertencia, pulsa «Más información» y luego «Ejecutar de todas formas». Al
+        actualizar se conserva tu biblioteca.
+      </p>
+    </div>
+
+    <div
+      class="download-platform platform-panel"
+      role="tabpanel"
+      id={`${id}-panel-linux`}
+      aria-labelledby={`${id}-tab-linux`}
+      data-platform-panel="linux"
+      hidden
+    >
+      <p class="download-label">Instalación recomendada</p>
+      <div class="command-box">
+        <code>
+          <span class="command-prompt" aria-hidden="true">$</span>{" "}
+          {linux.installCommand}
+        </code>
+        <button class="copy-button" data-copy={linux.installCommand} aria-label="Copiar comando de instalación">
+          <IconCopy />
+          <span data-copy-label>Copiar</span>
+        </button>
+      </div>
+      <p class="download-note">
+        Instala las dependencias necesarias, descarga LocalTunes y crea el acceso en el menú de aplicaciones.
+      </p>
+
+      <div class="portable-header">
+        <p class="download-label">Portables (sin instalación)</p>
+        {linux.releaseUrl && (
+          <a href={linux.releaseUrl} target="_blank" rel="noopener noreferrer" class="release-link">
+            Ver release
+          </a>
+        )}
+      </div>
+      <PortableDownload portables={linux.portables} menuId={portableMenuId} />
+      <p class="download-note">
+        Para usar el AppImage, hazlo ejecutable con
+        <code class="inline-code">chmod +x</code> antes de abrirlo.
+      </p>
+    </div>
+  </div>
+</Modal>
+
+<style>
+  .download-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .platform-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--lt-bg);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .platform-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--lt-muted-color);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--lt-transition);
+  }
+  .platform-tab:hover {
+    color: var(--lt-text-color);
+    background: var(--lt-opacity);
+  }
+  .platform-tab[aria-selected="true"] {
+    background: var(--lt-primary-color);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(8, 102, 255, 0.25);
+  }
+  .platform-tab:focus-visible {
+    outline: 2px solid var(--lt-text-color);
+    outline-offset: 2px;
+  }
+  .download-platform {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .platform-panel[hidden] {
+    display: none;
+  }
+  .download-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: rgba(66, 183, 42, 0.12);
+    border: 1px solid rgba(66, 183, 42, 0.35);
+    color: var(--lt-text-color);
+    text-decoration: none;
+    transition: var(--lt-transition);
+  }
+  .download-main:hover {
+    background: rgba(66, 183, 42, 0.2);
+    border-color: var(--lt-green-color);
+    transform: translateY(-1px);
+  }
+  .download-main-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--lt-green-color);
+    color: var(--lt-black-color);
+  }
+  .download-main-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .download-main-text strong {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .download-main-text span {
+    font-size: 0.78rem;
+    color: var(--lt-muted-color);
+  }
+  .download-main-cta {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--lt-green-color);
+    color: var(--lt-black-color);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .download-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--lt-muted-color);
+    letter-spacing: 0.2px;
+  }
+  .command-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px 12px 14px;
+    border-radius: 12px;
+    background: var(--terminal-bg);
+    border: 1px solid rgba(66, 183, 42, 0.35);
+  }
+  .command-box code {
+    flex: 1;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.79rem;
+    line-height: 1.5;
+    color: var(--terminal-text);
+    overflow-wrap: anywhere;
+  }
+  .command-prompt {
+    color: var(--terminal-green);
+    font-weight: 700;
+    user-select: none;
+  }
+  .copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--lt-text-color);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--lt-transition);
+  }
+  .copy-button:hover {
+    background: rgba(255, 255, 255, 0.13);
+  }
+  .copy-button.copied {
+    border-color: var(--lt-green-color);
+    color: var(--lt-green-color);
+  }
+  .download-note {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--lt-muted-color);
+  }
+  .portable-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .release-link {
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--lt-celeste-color);
+    text-decoration: none;
+    transition: var(--lt-transition);
+  }
+  .release-link:hover {
+    text-decoration: underline;
+  }
+  .inline-code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--lt-opacity);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--lt-text-color);
+  }
+  @media (max-width: 480px) {
+    .download-main {
+      flex-wrap: wrap;
+    }
+    .download-main-cta {
+      width: 100%;
+      text-align: center;
+    }
+    .command-box {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .copy-button {
+      align-self: flex-end;
+    }
+  }
+</style>
+
+<script>
+  function CopyCommands() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-copy]");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const value = btn.dataset.copy ?? "";
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch {
+          const textarea = document.createElement("textarea");
+          textarea.value = value;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+        const label = btn.querySelector<HTMLElement>("[data-copy-label]");
+        const original = label?.textContent ?? "Copiar";
+        if (label) label.textContent = "Copiado";
+        btn.classList.add("copied");
+        window.setTimeout(() => {
+          if (label) label.textContent = original;
+          btn.classList.remove("copied");
+        }, 2000);
+      });
+    });
+  }
+
+  function detectPlatform(): string | null {
+    const uaData = (
+      navigator as Navigator & {
+        userAgentData?: { platform?: string };
+      }
+    ).userAgentData;
+    const info = `${uaData?.platform ?? ""} ${navigator.platform ?? ""} ${navigator.userAgent ?? ""}`.toLowerCase();
+
+    if (/win/.test(info)) return "windows";
+    if (/mac|iphone|ipad/.test(info)) return "macos";
+    if (/linux|x11/.test(info) && !/android/.test(info)) return "linux";
+    return null;
+  }
+
+  function SetupDownloadTabs() {
+    const tablists = document.querySelectorAll<HTMLElement>("[data-platform-tabs]");
+
+    tablists.forEach((tablist) => {
+      const modal = tablist.closest("dialog");
+      const tabs = Array.from(tablist.querySelectorAll<HTMLButtonElement>("[data-platform-tab]"));
+      const panels = Array.from(modal?.querySelectorAll<HTMLElement>("[data-platform-panel]") ?? []);
+      if (!tabs.length) return;
+
+      const activate = (name: string, focus = false) => {
+        tabs.forEach((tab) => {
+          const active = tab.dataset.platformTab === name;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (active && focus) tab.focus();
+        });
+
+        panels.forEach((panel) => {
+          const active = panel.dataset.platformPanel === name;
+          panel.hidden = !active;
+          if (!active) {
+            panel.querySelectorAll<HTMLElement>("[data-portable-split]").forEach((split) => {
+              split.classList.remove("open", "drop-up");
+              const menu = split.querySelector<HTMLElement>("[data-portable-menu]");
+              const toggle = split.querySelector<HTMLButtonElement>("[data-portable-toggle]");
+              if (menu) menu.hidden = true;
+              if (toggle) toggle.setAttribute("aria-expanded", "false");
+            });
+          }
+        });
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          if (tab.dataset.platformTab) activate(tab.dataset.platformTab);
+        });
+      });
+
+      tablist.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const currentIndex = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+        if (currentIndex === -1) return;
+
+        event.preventDefault();
+        let nextIndex = currentIndex;
+        if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+        if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = tabs.length - 1;
+
+        const nextTab = tabs[nextIndex];
+        if (nextTab?.dataset.platformTab) {
+          activate(nextTab.dataset.platformTab, true);
+        }
+      });
+
+      const detected = detectPlatform();
+      const initial =
+        tabs.find((tab) => tab.dataset.platformTab === detected)?.dataset.platformTab ??
+        tabs[0]?.dataset.platformTab;
+
+      if (initial) activate(initial);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    CopyCommands();
+    SetupDownloadTabs();
+  });
+</script>

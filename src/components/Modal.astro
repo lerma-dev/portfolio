@@ -1,0 +1,222 @@
+---
+import IconClose from "@icons/IconClose.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+  size?: "sm" | "md" | "lg";
+  class?: string;
+}
+
+const {
+  id,
+  title,
+  description,
+  size = "md",
+  class: className = "",
+} = Astro.props;
+
+const titleId = `${id}-title`;
+const descriptionId = description ? `${id}-description` : undefined;
+---
+
+<dialog
+  id={id}
+  class:list={["modal", `modal-${size}`, className]}
+  aria-labelledby={titleId}
+  aria-describedby={descriptionId}
+>
+  <header class="modal-header">
+    <div class="modal-heading">
+      <h2 id={titleId} class="modal-title">{title}</h2>
+      {
+        description && (
+          <p id={descriptionId} class="modal-description">
+            {description}
+          </p>
+        )
+      }
+    </div>
+    <button
+      type="button"
+      class="modal-close"
+      data-modal-close
+      aria-label="Cerrar ventana"
+    >
+      <IconClose class="icon-sm" aria-hidden="true" />
+    </button>
+  </header>
+  <div class="modal-content">
+    <slot />
+  </div>
+</dialog>
+
+<style>
+  .modal {
+    position: fixed;
+    inset: 0;
+    width: min(calc(100% - 32px), 620px);
+    max-width: none;
+    max-height: min(90dvh, 820px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    background: var(--lt-card-bg);
+    color: var(--lt-text-color);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+  }
+  .modal[open] {
+    display: flex;
+    flex-direction: column;
+    animation: modal-in 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  .modal::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    animation: backdrop-in 0.22s ease;
+  }
+  .modal-sm {
+    width: min(calc(100% - 32px), 420px);
+  }
+  .modal-lg {
+    width: min(calc(100% - 32px), 760px);
+  }
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+    padding: 22px 24px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .modal-heading {
+    min-width: 0;
+  }
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .modal-description {
+    margin-top: 4px;
+    font-size: 0.88rem;
+    color: var(--lt-muted-color);
+    line-height: 1.45;
+  }
+  .modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: var(--lt-opacity);
+    color: var(--lt-text-color);
+    cursor: pointer;
+    transition: var(--lt-transition);
+  }
+  .modal-close:hover,
+  .modal-close:focus-visible {
+    background: rgba(255, 255, 255, 0.18);
+    transform: rotate(90deg);
+  }
+  .modal-content {
+    padding: 20px 24px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :global(body.modal-open) {
+    overflow: hidden;
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal[open],
+    .modal::backdrop {
+      animation: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .modal-header {
+      padding: 18px 18px 14px;
+    }
+    .modal-content {
+      padding: 16px 18px 20px;
+    }
+  }
+</style>
+
+<script>
+  function openModal(modal: HTMLDialogElement) {
+    if (modal.open) return;
+    modal.showModal();
+    document.body.classList.add("modal-open");
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const opener = target.closest<HTMLElement>("[data-modal-open]");
+    if (opener) {
+      const modalId = opener.dataset.modalOpen;
+      const modal = modalId
+        ? document.getElementById(modalId)
+        : null;
+      if (modal instanceof HTMLDialogElement) {
+        event.preventDefault();
+        openModal(modal);
+      }
+      return;
+    }
+
+    const closer = target.closest<HTMLElement>("[data-modal-close]");
+    if (closer) {
+      const modal = closer.closest("dialog");
+      if (modal instanceof HTMLDialogElement && modal.open) {
+        modal.close();
+      }
+      return;
+    }
+
+    // Cerrar al hacer clic en el fondo (fuera del contenido del modal)
+    if (target instanceof HTMLDialogElement && target.classList.contains("modal")) {
+      target.close();
+    }
+  });
+
+  document.addEventListener(
+    "close",
+    (event) => {
+      if (
+        event.target instanceof HTMLDialogElement &&
+        !document.querySelector("dialog.modal[open]")
+      ) {
+        document.body.classList.remove("modal-open");
+      }
+    },
+    true,
+  );
+</script>
